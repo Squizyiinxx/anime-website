@@ -1,27 +1,25 @@
-# React + TypeScript + Vite
+﻿# Animexx — Modern Anime & Manga Discovery Hub
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Platform eksplorasi anime, film anime, jadwal tayang simulcast mingguan, manga populer, ruang nonton YouTube resmi (`Muse Asia`, `Muse Indonesia`, `Ani-One`), serta sistem akun pribadi berbasis **Neon**.
 
-Currently, two official plugins are available:
+## Tech Stack (v2.0)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Frontend:** **React 19** + **TypeScript 5.9** + **Vite 8** + **Tailwind CSS v4** (`@tailwindcss/vite`) + **React Router v7** + **TanStack Query v5** + **Lucide React** + **SweetAlert2**
+- **Neon Backend Services (via `neon.ts`):**
+  - **Lakebase Postgres (`pg`)** — Connection pool (`DATABASE_URL`) untuk query aplikasi + koneksi langsung (`DATABASE_URL_UNPOOLED`) untuk DDL tabel `watchlist_items` & `user_profiles`
+  - **Neon Auth (`@neon/auth` + `jose`)** — Managed Better Auth (Email/Password & Google OAuth) dengan verifikasi JWT melalui `NEON_AUTH_JWKS_URL`
+  - **Neon Realtime (`@neon/realtime` + `@neon/realtime-react`)** — Live SQL queries terenkripsi (`NEON_REALTIME_SECRET` + `useLiveQuery`) dan sinkronisasi transaksi via `txid`
+  - **Neon Object Storage (`files-sdk` + `files-sdk/neon`)** — Penyimpanan avatar pribadi di bucket `uploads` (`private`) lengkap dengan presigned URL
+  - **Neon Functions (`functions/userhub.ts`, `hello.ts`)** — Serverless endpoint Node.js 24 (`@neon/functions` + `@neon/env`) untuk statistik aktivitas akun (`/me/activity`) dan tren komunitas (`/community-trending`)
+- **Multi-API Anime Gratis:** AniList GraphQL API, Kitsu JSON:API, YouTube oEmbed & Atom RSS Feed (`/api/youtube-playlist`)
 
-## Expanding the ESLint configuration
+## Menjalankan & Verifikasi
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
-- Configure the top-level `parserOptions` property like this:
-
-```js
-   parserOptions: {
-    ecmaVersion: 'latest',
-    sourceType: 'module',
-    project: ['./tsconfig.json', './tsconfig.node.json'],
-    tsconfigRootDir: __dirname,
-   },
+```bash
+npm install
+neon deploy
+npm run typecheck
+npm run lint
+npm run build
+npm run preview
 ```
-
-- Replace `plugin:@typescript-eslint/recommended` to `plugin:@typescript-eslint/recommended-type-checked` or `plugin:@typescript-eslint/strict-type-checked`
-- Optionally add `plugin:@typescript-eslint/stylistic-type-checked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and add `plugin:react/recommended` & `plugin:react/jsx-runtime` to the `extends` list
