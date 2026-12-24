@@ -22,6 +22,7 @@ import {
   usePlaylistEntries,
   useYouTubeSourcesMeta,
 } from '@/hooks/useAnimeQueries';
+import { useAuth } from '@/hooks/useAuth';
 import { useWatchlist } from '@/hooks/useWatchlist';
 import { showToast } from '@/lib/alerts';
 import { YouTubePlaylistPlayer } from '@/components/anime/YouTubePlaylistPlayer';
@@ -63,6 +64,7 @@ export default function WatchPage() {
   const title = media ? getPreferredTitle(media.title) : '';
 
   const { data: kitsu } = useKitsuEnrichment(media?.idMal, title, Boolean(media));
+  const { capabilities } = useAuth();
   const { getEntry, toggleWatchlist, toggleWatchedEpisode } = useWatchlist();
 
   const [selectedSourceState, setSelectedSourceState] = useState({ id: numericId, sourceId: '' });
@@ -143,13 +145,17 @@ export default function WatchPage() {
   const activeSource = sources.find((s) => s.id === activeSourceId) ?? null;
 
   const { data: playlistEntries = [], isLoading: isLoadingPlaylist } = usePlaylistEntries(
-    activeSource?.kind === 'playlist' ? activeSource.listId : null
+    activeSource?.kind === 'playlist' ? activeSource.listId : null,
+    capabilities.functionUrls.userhub
   );
 
   const currentSourceKey = `${numericId}-${activeSource?.id ?? 'none'}`;
   const activePlaylistIdx =
     playlistState.key === currentSourceKey ? playlistState.activeIdx : initialEpParam;
-  const playlistPage = playlistState.key === currentSourceKey ? playlistState.page : 0;
+  const playlistPage =
+    playlistState.key === currentSourceKey
+      ? playlistState.page
+      : Math.floor(initialEpParam / PLAYLIST_PAGE_SIZE);
   const shouldAutoPlay =
     playlistState.key === currentSourceKey ? playlistState.autoPlay : false;
 

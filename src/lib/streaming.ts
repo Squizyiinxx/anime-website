@@ -589,18 +589,54 @@ export interface YouTubePlaylistItem {
   published: string;
 }
 
+const DEFAULT_USERHUB_FALLBACK =
+  (import.meta.env.VITE_NEON_USERHUB_URL as string | undefined)?.trim() ||
+  'https://br-steep-night-brjzna98-userhub.compute.c-6.ap-southeast-1.aws.neon.tech';
+
+async function readPlaylistJson(
+  endpoint: string,
+  signal?: AbortSignal
+): Promise<YouTubePlaylistItem[] | null> {
+  try {
+    const res = await fetch(endpoint, { signal });
+    if (!res.ok) return null;
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) return null;
+    const data = (await res.json()) as { items?: YouTubePlaylistItem[] };
+    if (!Array.isArray(data.items)) return null;
+    return data.items;
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    return null;
+  }
+}
+
 export async function fetchPlaylistEntries(
   listId: string,
+  userhubBaseUrl?: string | null,
   signal?: AbortSignal
 ): Promise<YouTubePlaylistItem[]> {
-  try {
-    const res = await fetch(`/api/youtube-playlist?list=${encodeURIComponent(listId)}`, {
-      signal,
-    });
-    if (!res.ok) return [];
-    const data = (await res.json()) as { items?: YouTubePlaylistItem[] };
-    return Array.isArray(data.items) ? data.items : [];
-  } catch {
-    return [];
+  const qs = `list=${encodeURIComponent(listId)}`;
+
+  const localItems = await readPlaylistJson(`/api/youtube-playlist?${qs}`, signal);
+  if (localItems && localItems.length > 0) {
+    return localItems;
   }
+
+  const remoteBase = (userhubBaseUrl?.trim() || DEFAULT_USERHUB_FALLBACK).replace(/\/+$/, '');
+  if (remoteBase) {
+    const remoteItems = await readPlaylistJson(`${remoteBase}/youtube-playlist?${qs}`, signal);
+    if (remoteItems && remoteItems.length > 0) {
+      return remoteItems;
+    }
+    if (remoteItems !== null) {
+      return remoteItems;
+    }
+  }
+
+  if (localItems !== null) {
+    return localItems;
+  }
+
+  throw new Error('Gagal memuat daftar episode playlist');
 }

@@ -18,7 +18,7 @@ export function YouTubePlaylistPlayer({
   const embedUrl = videoId
     ? `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?rel=0${autoParam}`
     : listId
-    ? `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&index=${selectedIndex + 1}&rel=0${autoParam}`
+    ? `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&index=${selectedIndex}&rel=0${autoParam}`
     : '';
 
   if (!embedUrl) return null;

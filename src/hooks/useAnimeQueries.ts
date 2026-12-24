@@ -120,12 +120,15 @@ export function usePlaylistVideosOEmbed(videoIds: string[], offset: number, limi
   });
 }
 
-export function usePlaylistEntries(listId: string | null | undefined) {
+export function usePlaylistEntries(
+  listId: string | null | undefined,
+  userhubBaseUrl?: string | null
+) {
   return useQuery({
-    queryKey: ['yt-playlist-entries', listId ?? ''],
-    queryFn: ({ signal }) => fetchPlaylistEntries(listId!, signal),
+    queryKey: ['yt-playlist-entries', listId ?? '', userhubBaseUrl ?? ''],
+    queryFn: ({ signal }) => fetchPlaylistEntries(listId!, userhubBaseUrl, signal),
     enabled: Boolean(listId),
     staleTime: 1000 * 60 * 30,
-    retry: 0,
+    retry: 2,
   });
 }
