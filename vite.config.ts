@@ -371,7 +371,24 @@ export default defineConfig(({ mode }) => {
     }
   }
 
+  const rawViteAuth = (process.env.VITE_NEON_AUTH_URL || '').trim();
+  const resolvedAuthUrl = /^https?:\/\//.test(rawViteAuth)
+    ? rawViteAuth
+    : (process.env.NEON_AUTH_BASE_URL || '').trim();
+  const rawViteRt = (process.env.VITE_NEON_REALTIME_URL || '').trim();
+  const resolvedRtUrl = /^wss?:\/\//.test(rawViteRt)
+    ? rawViteRt
+    : (process.env.NEON_REALTIME_URL || '').trim();
+
   return {
+    define: {
+      ...(resolvedAuthUrl
+        ? { 'import.meta.env.VITE_NEON_AUTH_URL': JSON.stringify(resolvedAuthUrl) }
+        : {}),
+      ...(resolvedRtUrl
+        ? { 'import.meta.env.VITE_NEON_REALTIME_URL': JSON.stringify(resolvedRtUrl) }
+        : {}),
+    },
     plugins: [react(), tailwindcss(), localApiPlugin(), seoSiteUrlPlugin()],
     resolve: {
       alias: {

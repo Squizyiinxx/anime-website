@@ -13,12 +13,40 @@ const ALLOWED_MIME_EXT: Record<string, string> = {
 
 let _files: Files | null = null;
 
-export function isStorageConfigured(): boolean {
-  return Boolean(
-    process.env.AWS_ACCESS_KEY_ID?.trim() &&
-      process.env.AWS_SECRET_ACCESS_KEY?.trim() &&
-      process.env.AWS_ENDPOINT_URL_S3?.trim()
+function getS3AccessKeyId(): string | undefined {
+  return (
+    process.env.NEON_S3_ACCESS_KEY_ID?.trim() ||
+    process.env.AWS_ACCESS_KEY_ID?.trim() ||
+    undefined
   );
+}
+
+function getS3SecretAccessKey(): string | undefined {
+  return (
+    process.env.NEON_S3_SECRET_ACCESS_KEY?.trim() ||
+    process.env.AWS_SECRET_ACCESS_KEY?.trim() ||
+    undefined
+  );
+}
+
+function getS3Endpoint(): string | undefined {
+  return (
+    process.env.NEON_S3_ENDPOINT?.trim() ||
+    process.env.AWS_ENDPOINT_URL_S3?.trim() ||
+    undefined
+  );
+}
+
+function getS3Region(): string {
+  return (
+    process.env.NEON_S3_REGION?.trim() ||
+    process.env.AWS_REGION?.trim() ||
+    'ap-southeast-1'
+  );
+}
+
+export function isStorageConfigured(): boolean {
+  return Boolean(getS3AccessKeyId() && getS3SecretAccessKey() && getS3Endpoint());
 }
 
 export function getUploadsClient(): Files {
@@ -29,10 +57,10 @@ export function getUploadsClient(): Files {
     _files = new Files({
       adapter: neon({
         bucket: BUCKET_NAME,
-        endpoint: process.env.AWS_ENDPOINT_URL_S3?.trim(),
-        region: process.env.AWS_REGION?.trim() || 'us-east-1',
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID?.trim(),
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY?.trim(),
+        endpoint: getS3Endpoint(),
+        region: getS3Region(),
+        accessKeyId: getS3AccessKeyId(),
+        secretAccessKey: getS3SecretAccessKey(),
       }),
     });
   }
