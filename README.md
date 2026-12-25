@@ -1,4 +1,6 @@
-﻿# Animexx — Modern Anime & Manga Discovery Hub
+﻿# Animexx - Nonton & Jelajah Anime Resmi
+
+Live Demo: https://animexxa.netlify.app/
 
 Platform eksplorasi anime, film anime, jadwal tayang simulcast mingguan, manga populer, ruang nonton YouTube resmi (`Muse Asia`, `Muse Indonesia`, `Ani-One`), serta sistem akun pribadi berbasis **Neon**.
 

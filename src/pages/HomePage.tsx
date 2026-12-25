@@ -21,13 +21,14 @@ export default function HomePage() {
   usePageSeo({
     title: 'Animexx - Nonton & Jelajah Anime Resmi',
     description:
-      'Temukan anime terbaru, jadwal tayang mingguan, film anime, manga populer, serta tontonan resmi dan gratis dari YouTube Muse Asia, Muse Indonesia, Ani-One, Bstation, dan iQIYI.',
+      'Nonton anime resmi gratis, cek jadwal tayang mingguan, film anime, dan katalog manga populer dari YouTube Muse, Ani-One, Bstation, dan iQIYI di Animexx.',
     path: '/',
   });
 
   if (isLoading) {
     return (
       <div className="min-h-screen bg-[#07090F]">
+        <h1 className="sr-only">Animexx - Nonton &amp; Jelajah Anime Resmi di Indonesia</h1>
         <HeroSkeleton />
         <div className="mx-auto max-w-7xl space-y-12 px-4 py-12 sm:px-6 lg:px-8">
           <CardGridSkeleton count={6} />
@@ -40,6 +41,7 @@ export default function HomePage() {
   if (isError || !data) {
     return (
       <div className="mx-auto max-w-3xl px-4 pb-20 pt-32">
+        <h1 className="sr-only">Animexx - Nonton &amp; Jelajah Anime Resmi di Indonesia</h1>
         <EmptyState
           variant="error"
           title="Gagal memuat katalog anime"
@@ -55,6 +57,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#07090F]">
+      <h1 className="sr-only">Animexx - Nonton &amp; Jelajah Anime Resmi di Indonesia</h1>
       <HeroCarousel
         items={data.trending}
         onPlayTrailer={(id, title) => setTrailer({ id, title })}

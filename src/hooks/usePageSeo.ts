@@ -48,7 +48,9 @@ export function usePageSeo({
 
   useEffect(() => {
     const cleanTitle = title.trim() || DEFAULT_TITLE;
-    const cleanDesc = description.trim() || DEFAULT_DESC;
+    const rawDesc = (description.trim() || DEFAULT_DESC).replace(/\s+/g, ' ');
+    const cleanDesc =
+      rawDesc.length > 155 ? `${rawDesc.slice(0, 152).replace(/\s+\S*$/, '')}...` : rawDesc;
     const origin = window.location.origin;
     const canonicalPath = path ?? window.location.pathname;
     const canonicalUrl = `${origin}${canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`}`;
