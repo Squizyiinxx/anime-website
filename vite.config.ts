@@ -399,21 +399,32 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         output: {
           manualChunks(id) {
-            if (id.includes('node_modules')) {
-              if (id.includes('react-router') || id.includes('react-dom') || id.includes('/react/')) {
-                return 'vendor-react';
+            const normalized = id.replace(/\\/g, '/');
+            if (normalized.includes('/node_modules/')) {
+              if (
+                normalized.includes('/@neon/') ||
+                normalized.includes('/better-auth/') ||
+                normalized.includes('/@better-fetch/') ||
+                normalized.includes('/jose/')
+              ) {
+                return 'vendor-neon';
               }
-              if (id.includes('@tanstack')) {
-                return 'vendor-query';
-              }
-              if (id.includes('lucide-react')) {
-                return 'vendor-icons';
-              }
-              if (id.includes('sweetalert2')) {
+              if (normalized.includes('/sweetalert2/')) {
                 return 'vendor-alerts';
               }
-              if (id.includes('@neon') || id.includes('better-auth') || id.includes('@better-fetch') || id.includes('jose')) {
-                return 'vendor-neon';
+              if (
+                normalized.includes('/node_modules/react/') ||
+                normalized.includes('/node_modules/react-dom/') ||
+                normalized.includes('/node_modules/react-router') ||
+                normalized.includes('/node_modules/scheduler/')
+              ) {
+                return 'vendor-react';
+              }
+              if (normalized.includes('/@tanstack/')) {
+                return 'vendor-query';
+              }
+              if (normalized.includes('/lucide-react/')) {
+                return 'vendor-icons';
               }
             }
             return undefined;

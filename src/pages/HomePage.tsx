@@ -9,6 +9,7 @@ import { MediaRail } from '@/components/anime/MediaRail';
 import { TrailerModal } from '@/components/anime/TrailerModal';
 import { CardGridSkeleton, HeroSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { LazySection } from '@/components/ui/LazySection';
 import { formatSeason, getCurrentAndNextSeason } from '@/lib/format';
 
 export default function HomePage() {
@@ -182,40 +183,50 @@ export default function HomePage() {
           viewAllTo="/free"
         />
 
-        <MediaRail
-          title="Populer di Bstation (Sub Indo)"
-          subtitle="Serial populer yang tersedia resmi di Bstation / Bilibili Indonesia"
-          items={data.bstation}
-          viewAllTo="/explore?platform=Bilibili%20TV"
-        />
+        <LazySection minHeight={360}>
+          <MediaRail
+            title="Populer di Bstation (Sub Indo)"
+            subtitle="Serial populer yang tersedia resmi di Bstation / Bilibili Indonesia"
+            items={data.bstation}
+            viewAllTo="/explore?platform=Bilibili%20TV"
+          />
+        </LazySection>
 
-        <MediaRail
-          title={`Populer Musim ${formatSeason(season, year)}`}
-          subtitle="Serial terbaru yang sedang tayang saat ini"
-          items={data.seasonal}
-          viewAllTo="/explore?status=RELEASING&sort=POPULARITY_DESC"
-        />
+        <LazySection minHeight={360}>
+          <MediaRail
+            title={`Populer Musim ${formatSeason(season, year)}`}
+            subtitle="Serial terbaru yang sedang tayang saat ini"
+            items={data.seasonal}
+            viewAllTo="/explore?status=RELEASING&sort=POPULARITY_DESC"
+          />
+        </LazySection>
 
-        <MediaRail
-          title="Rating Tertinggi Sepanjang Masa"
-          subtitle="Mahakarya anime dengan skor tertinggi komunitas global"
-          items={data.topRated}
-          viewAllTo="/explore?sort=SCORE_DESC"
-        />
+        <LazySection minHeight={360}>
+          <MediaRail
+            title="Rating Tertinggi Sepanjang Masa"
+            subtitle="Mahakarya anime dengan skor tertinggi komunitas global"
+            items={data.topRated}
+            viewAllTo="/explore?sort=SCORE_DESC"
+          />
+        </LazySection>
 
-        <MediaRail
-          title={`Segera Hadir: ${formatSeason(nextSeason, nextYear)}`}
-          subtitle="Judul yang paling dinantikan musim mendatang"
-          items={data.upcoming}
-          viewAllTo="/explore?status=NOT_YET_RELEASED&sort=POPULARITY_DESC"
-        />
+        <LazySection minHeight={360}>
+          <MediaRail
+            title={`Segera Hadir: ${formatSeason(nextSeason, nextYear)}`}
+            subtitle="Judul yang paling dinantikan musim mendatang"
+            items={data.upcoming}
+            viewAllTo="/explore?status=NOT_YET_RELEASED&sort=POPULARITY_DESC"
+          />
+        </LazySection>
 
-        <MediaRail
-          title="Anime Movie Pilihan"
-          subtitle="Film layar lebar anime terbaik dengan visual memukau"
-          items={data.movies}
-          viewAllTo="/movie"
-        />
+        <LazySection minHeight={360}>
+          <MediaRail
+            title="Anime Movie Pilihan"
+            subtitle="Film layar lebar anime terbaik dengan visual memukau"
+            items={data.movies}
+            viewAllTo="/movie"
+          />
+        </LazySection>
       </div>
 
       <TrailerModal

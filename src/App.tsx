@@ -7,8 +7,8 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { CardGridSkeleton } from '@/components/ui/Skeletons';
-
-const HomePage = lazy(() => import('@/pages/HomePage'));
+import { fetchHomeFeed } from '@/lib/anilist';
+import HomePage from '@/pages/HomePage';
 const ExplorePage = lazy(() => import('@/pages/ExplorePage'));
 const SchedulePage = lazy(() => import('@/pages/SchedulePage'));
 const DetailPage = lazy(() => import('@/pages/DetailPage'));
@@ -33,6 +33,14 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+if (typeof window !== 'undefined' && window.location.pathname === '/') {
+  void queryClient.prefetchQuery({
+    queryKey: ['home-feed'],
+    queryFn: ({ signal }) => fetchHomeFeed(signal),
+    staleTime: 1000 * 60 * 5,
+  });
+}
 
 function RouteFallback() {
   return (

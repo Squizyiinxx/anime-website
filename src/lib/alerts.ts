@@ -1,28 +1,35 @@
-﻿import Swal from 'sweetalert2';
-
 export type ToastTone = 'success' | 'info' | 'warning' | 'error';
 
-const Toast = Swal.mixin({
-  toast: true,
-  position: 'bottom-end',
-  showConfirmButton: false,
-  timer: 2800,
-  timerProgressBar: true,
-  customClass: {
-    popup: 'animexx-swal-toast',
-    title: 'text-sm font-semibold text-white',
-  },
-  didOpen: (toast) => {
-    toast.addEventListener('mouseenter', Swal.stopTimer);
-    toast.addEventListener('mouseleave', Swal.resumeTimer);
-  },
-});
+type SwalType = typeof import('sweetalert2').default;
+let swalPromise: Promise<SwalType> | null = null;
+
+function loadSwal(): Promise<SwalType> {
+  if (!swalPromise) {
+    swalPromise = import('sweetalert2').then((m) => m.default);
+  }
+  return swalPromise;
+}
 
 export function showToast(title: string, icon: ToastTone = 'success'): void {
-  void Toast.fire({
-    icon,
-    title,
-  });
+  void loadSwal().then((Swal) =>
+    Swal.fire({
+      toast: true,
+      position: 'bottom-end',
+      showConfirmButton: false,
+      timer: 2800,
+      timerProgressBar: true,
+      icon,
+      title,
+      customClass: {
+        popup: 'animexx-swal-toast',
+        title: 'text-sm font-semibold text-white',
+      },
+      didOpen: (toast) => {
+        toast.addEventListener('mouseenter', Swal.stopTimer);
+        toast.addEventListener('mouseleave', Swal.resumeTimer);
+      },
+    })
+  );
 }
 
 export async function confirmDialog(options: {
@@ -32,6 +39,7 @@ export async function confirmDialog(options: {
   cancelText?: string;
   danger?: boolean;
 }): Promise<boolean> {
+  const Swal = await loadSwal();
   const result = await Swal.fire({
     icon: options.danger ? 'warning' : 'question',
     title: options.title,
@@ -63,6 +71,7 @@ function escapeHtml(text: string): string {
 }
 
 export async function promptAuthRequired(actionLabel = 'Watchlist & Riwayat'): Promise<boolean> {
+  const Swal = await loadSwal();
   const safeLabel = escapeHtml(actionLabel);
   const result = await Swal.fire({
     icon: 'info',
@@ -89,6 +98,7 @@ export async function showAlertModal(options: {
   icon?: 'success' | 'error' | 'warning' | 'info';
   confirmText?: string;
 }): Promise<void> {
+  const Swal = await loadSwal();
   await Swal.fire({
     icon: options.icon ?? 'info',
     title: options.title,
@@ -98,7 +108,7 @@ export async function showAlertModal(options: {
       options.icon === 'error'
         ? '#F43F5E'
         : options.icon === 'success'
-        ? '#34D399'
+        ? '#10B981'
         : '#F5B731',
     customClass: {
       popup: 'animexx-swal-popup',

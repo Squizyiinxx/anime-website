@@ -190,6 +190,7 @@ export default function ProfilePage() {
                 disabled={uploadingAvatar}
                 onClick={() => fileInputRef.current?.click()}
                 title="Ganti foto profil"
+                aria-label="Ganti foto profil"
                 className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-[#F5B731] text-[#07090F] shadow-lg transition hover:bg-[#FFCA4B] disabled:opacity-60"
               >
                 <Camera className="h-3.5 w-3.5" />
