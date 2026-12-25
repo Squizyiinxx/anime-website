@@ -95,9 +95,9 @@ export function HeroCarousel({ items, onPlayTrailer }: HeroCarouselProps) {
               ) : null}
             </div>
 
-            <h1 className="font-display text-2xl font-bold leading-[1.18] text-white break-words sm:text-5xl lg:text-6xl">
+            <h2 className="font-display text-2xl font-bold leading-[1.18] text-white break-words sm:text-5xl lg:text-6xl">
               {title}
-            </h1>
+            </h2>
 
             <div className="flex flex-wrap gap-1.5">
               {active.genres.slice(0, 4).map((genre) => (

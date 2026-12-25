@@ -84,7 +84,7 @@ export default function FreeWatchPage() {
   usePageSeo({
     title: 'Nonton Anime Gratis & Resmi Sub Indo / Eng Sub | Animexx',
     description:
-      'Kumpulan anime berlisensi gratis dan legal di YouTube Resmi (Muse Asia, Muse Indonesia, Ani-One), Bstation, dan iQIYI yang bisa langsung ditonton tanpa iklan berbahaya.',
+      'Nonton anime gratis dan legal dari YouTube Resmi (Muse Asia, Muse Indonesia, Ani-One), Bstation, dan iQIYI tanpa iklan pop-up berbahaya.',
     path: '/free',
   });
 

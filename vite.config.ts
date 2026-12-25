@@ -26,7 +26,7 @@ const STATIC_SEO_ROUTES: StaticRouteMeta[] = [
     route: 'free',
     title: 'Nonton Anime Gratis & Resmi Sub Indo / Eng Sub | Animexx',
     description:
-      'Kumpulan anime berlisensi gratis dan legal di YouTube Resmi (Muse Asia, Muse Indonesia, Ani-One), Bstation, dan iQIYI yang bisa langsung ditonton tanpa iklan berbahaya.',
+      'Nonton anime gratis dan legal dari YouTube Resmi (Muse Asia, Muse Indonesia, Ani-One), Bstation, dan iQIYI tanpa iklan pop-up berbahaya.',
     heading: 'Nonton Anime Gratis & Resmi di Animexx',
     paragraphs: [
       'Temukan koleksi anime berlisensi gratis yang dapat langsung diputar melalui kanal YouTube resmi seperti Muse Asia, Muse Indonesia, Ani-One Asia, dan Ani-One Indonesia tanpa pindah situs maupun pop-up mengganggu.',
