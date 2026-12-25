@@ -1,6 +1,7 @@
 ﻿import { attachDatabasePool } from '@neon/functions';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { Pool } from 'pg';
+import { fetchYouTubePlaylistFeed, isValidYouTubeListId } from '../shared/youtubeFeed.ts';
 
 interface PoolConfig {
   pool: Pool;
@@ -87,6 +88,31 @@ export default async function handler(request: Request): Promise<Response> {
       runtime: 'neon-functions-node24',
       timestamp: new Date().toISOString(),
     });
+  }
+
+  if (path === '/youtube-playlist') {
+    const listId = url.searchParams.get('list')?.trim() ?? '';
+    if (!isValidYouTubeListId(listId)) {
+      return json({ items: [], error: 'Invalid playlist id' }, 400);
+    }
+    try {
+      const items = await fetchYouTubePlaylistFeed(listId);
+      return Response.json(
+        { items },
+        {
+          status: 200,
+          headers: {
+            ...corsHeaders(),
+            'Cache-Control':
+              items.length > 0
+                ? 'public, max-age=1800, s-maxage=3600, stale-while-revalidate=86400'
+                : 'no-store',
+          },
+        }
+      );
+    } catch {
+      return json({ items: [] }, 502);
+    }
   }
 
   if (path === '/community-trending') {

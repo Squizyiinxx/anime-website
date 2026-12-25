@@ -15,11 +15,17 @@ export async function GET(request: Request): Promise<Response> {
       {
         status: 200,
         headers: {
-          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+          'Cache-Control':
+            items.length > 0
+              ? 'public, s-maxage=3600, stale-while-revalidate=86400'
+              : 'no-store',
         },
       }
     );
   } catch {
-    return Response.json({ items: [] }, { status: 200 });
+    return Response.json(
+      { items: [] },
+      { status: 502, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
 }
