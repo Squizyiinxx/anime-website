@@ -96,7 +96,7 @@ const DYNAMIC_ROUTE_PATTERNS = [
 ];
 
 const STATIC_BYPASS_RE =
-  /^\/(api\/|\.netlify\/|assets\/|robots\.txt$|sitemap\.xml$|llms\.txt$|favicon\.svg$|og-cover\.png$)/;
+  /^\/(api\/|\.netlify\/|assets\/|robots\.txt$|sitemap\.xml$|llms\.txt$|favicon\.svg$|og-cover\.png$|google[a-z0-9]+\.html$)/;
 
 function mergeVaryAccept(headers: Headers): void {
   const existing = headers.get('vary');
