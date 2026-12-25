@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Bookmark, CalendarDays, Compass, Sparkles } from 'lucide-react';
 import { useHomeFeed } from '@/hooks/useAnimeQueries';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import { useWatchlist } from '@/hooks/useWatchlist';
 import { HeroCarousel } from '@/components/anime/HeroCarousel';
 import { MediaRail } from '@/components/anime/MediaRail';
@@ -16,6 +17,13 @@ export default function HomePage() {
   const [trailer, setTrailer] = useState<{ id: string; title: string } | null>(null);
 
   const { season, year, nextSeason, nextYear } = getCurrentAndNextSeason();
+
+  usePageSeo({
+    title: 'Animexx - Nonton & Jelajah Anime Resmi',
+    description:
+      'Temukan anime terbaru, jadwal tayang mingguan, film anime, manga populer, serta tontonan resmi dan gratis dari YouTube Muse Asia, Muse Indonesia, Ani-One, Bstation, dan iQIYI.',
+    path: '/',
+  });
 
   if (isLoading) {
     return (

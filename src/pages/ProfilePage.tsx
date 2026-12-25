@@ -14,6 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import { useWatchlist } from '@/hooks/useWatchlist';
 import { confirmDialog, showAlertModal } from '@/lib/alerts';
 import { fetchUserHubActivity, type UserHubActivitySummary } from '@/lib/neonFunctions';
@@ -48,6 +49,13 @@ export default function ProfilePage() {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [fnActivity, setFnActivity] = useState<UserHubActivitySummary | null>(null);
   const bioValue = bioDraft ?? profileBio;
+
+  usePageSeo({
+    title: 'Profil Akun | Animexx',
+    description: 'Kelola profil, foto, dan statistik tontonan akun Animexx.',
+    path: '/profile',
+    noIndex: true,
+  });
 
   useEffect(() => {
     let active = true;

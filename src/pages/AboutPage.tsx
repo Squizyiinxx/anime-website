@@ -1,5 +1,6 @@
 import { Compass, ExternalLink, Mail, ShieldCheck, Sparkles, Tv } from 'lucide-react';
 import { BrandLogo } from '@/components/ui/BrandLogo';
+import { usePageSeo } from '@/hooks/usePageSeo';
 
 const HIGHLIGHTS = [
   {
@@ -21,6 +22,13 @@ const HIGHLIGHTS = [
 ];
 
 export default function AboutPage() {
+  usePageSeo({
+    title: 'Tentang Animexx - Portal Anime & Manga Resmi',
+    description:
+      'Kenali Animexx, portal eksplorasi anime, jadwal tayang, manga populer, dan tempat nonton resmi serta legal di Indonesia.',
+    path: '/about',
+  });
+
   return (
     <div className="min-h-screen bg-[#07090F] pb-24 pt-28 sm:pt-32">
       <div className="mx-auto max-w-4xl space-y-10 px-4 sm:px-6 lg:px-8">

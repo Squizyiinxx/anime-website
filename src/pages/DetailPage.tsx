@@ -13,6 +13,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useKitsuEnrichment, useMediaDetail } from '@/hooks/useAnimeQueries';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import { useWatchlist } from '@/hooks/useWatchlist';
 import { showToast } from '@/lib/alerts';
 import { WatchHub } from '@/components/anime/WatchHub';
@@ -63,6 +64,48 @@ export default function DetailPage({ mediaType = 'ANIME' }: DetailPageProps) {
   const setEpisodePage = (page: number) => setEpPageState({ id: numericId, page });
   const toggleSynopsis = () =>
     setSynopsisState({ id: numericId, expanded: !expandedSynopsis });
+
+  const seoTitle = media ? getPreferredTitle(media.title) : '';
+  const seoSynopsis = media ? stripHtml(media.description).slice(0, 158) : '';
+  const detailJsonLd = useMemo(() => {
+    if (!media) return null;
+    const schemaType =
+      mediaType === 'MANGA' ? 'Book' : media.format === 'MOVIE' ? 'Movie' : 'TVSeries';
+    const ld: Record<string, unknown> = {
+      '@context': 'https://schema.org',
+      '@type': schemaType,
+      name: seoTitle,
+      description: stripHtml(media.description).slice(0, 320),
+      image: media.bannerImage || media.coverImage.extraLarge,
+      genre: media.genres,
+    };
+    if (media.episodes && schemaType === 'TVSeries') {
+      ld.numberOfEpisodes = media.episodes;
+    }
+    if (media.averageScore) {
+      ld.aggregateRating = {
+        '@type': 'AggregateRating',
+        ratingValue: (media.averageScore / 10).toFixed(1),
+        bestRating: '10',
+        worstRating: '1',
+        ratingCount: Math.max(1, media.popularity || 100),
+      };
+    }
+    return ld;
+  }, [media, mediaType, seoTitle]);
+
+  usePageSeo({
+    title: seoTitle
+      ? `${seoTitle} - Sinopsis, Rating & Tempat Nonton Resmi | Animexx`
+      : 'Detail Anime & Manga | Animexx',
+    description:
+      seoSynopsis ||
+      'Lihat sinopsis, skor komunitas, daftar episode, dan tempat nonton atau baca resmi di Animexx.',
+    path: mediaType === 'MANGA' ? `/manga/${numericId}` : `/details/${numericId}`,
+    image: media?.bannerImage || media?.coverImage.extraLarge || null,
+    type: mediaType === 'MANGA' ? 'book' : media?.format === 'MOVIE' ? 'video.movie' : 'video.tv_show',
+    jsonLd: detailJsonLd,
+  });
 
   useEffect(() => {
     if (hash === '#nonton' && media) {

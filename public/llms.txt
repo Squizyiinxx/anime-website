@@ -1,0 +1,29 @@
+# Animexx
+
+> Animexx adalah portal eksplorasi anime, jadwal tayang simulcast mingguan, film anime, katalog manga, dan panduan tempat nonton anime resmi & gratis di Indonesia.
+
+Animexx membantu penggemar anime menemukan judul yang sedang trending, memeriksa jadwal rilis episode terbaru sesuai zona waktu perangkat, menonton anime berlisensi gratis langsung dari kanal YouTube resmi (Muse Asia, Muse Indonesia, Ani-One Asia, Ani-One Indonesia), serta mengakses tautan legal ke Bstation (Bilibili), iQIYI, Netflix, Crunchyroll, WeTV, dan MANGA Plus tanpa iklan pop-up berbahaya.
+
+## Fitur Utama
+
+- **Nonton Anime Gratis Langsung di Web**: Pemutar terintegrasi untuk serial berlisensi gratis di YouTube resmi seperti Muse Asia, Muse Indonesia, dan Ani-One lengkap dengan daftar episode dan tombol pindah episode cepat.
+- **Panduan Platform Resmi & Legal**: Tautan terverifikasi ke Bstation (Bilibili), iQIYI, Netflix, Crunchyroll, Disney+, Prime Video, dan MANGA Plus.
+- **Katalog Anime, Movie & Manga**: Filter berdasarkan genre, musim tayang, status rilis, format (TV, Movie, OVA, ONA), platform streaming, serta pencarian judul instan.
+- **Jadwal Tayang Mingguan**: Kalender rilis simulcast harian yang otomatis menyesuaikan jam lokal pengunjung.
+- **Watchlist & Progres Episode (Opsional)**: Pengunjung dapat menonton tanpa akun, atau membuat akun gratis (Email / Google) untuk menyimpan daftar Sedang Ditonton, Rencana Tonton, Selesai, serta catatan episode terakhir yang tersinkron lintas perangkat.
+
+## Halaman Publik Utama
+
+- [Beranda Animexx](__SITE_URL__/): Anime trending, rilis musim terbaru, tontonan gratis YouTube resmi, anime populer Bstation, film anime, dan manga pilihan.
+- [Nonton Anime Gratis & Resmi](__SITE_URL__/free): Daftar anime berlisensi gratis di YouTube (Muse Asia, Muse Indonesia, Ani-One), Bstation, dan iQIYI.
+- [Jelajah Katalog Anime](__SITE_URL__/explore): Pencarian dan filter anime lengkap menurut genre, status, format, dan platform resmi.
+- [Jadwal Tayang Mingguan](__SITE_URL__/schedule): Daftar jadwal tayang episode anime terbaru per hari.
+- [Anime Movie](__SITE_URL__/movie): Katalog film layar lebar anime terbaik dan terbaru.
+- [Manga & Light Novel](__SITE_URL__/manga): Katalog manga dan light novel populer lengkap dengan tautan baca resmi.
+- [Tentang Animexx](__SITE_URL__/about): Informasi proyek, prinsip keamanan & legalitas tautan, dan kontak pembuat.
+
+## Catatan Legalitas & Akses
+
+- Animexx tidak menghosting atau mendistribusikan file video bajakan.
+- Seluruh konten tontonan dan bacaan diarahkan atau diputar langsung dari kanal resmi pemegang lisensi.
+- Akses menonton dan menjelajah katalog gratis tanpa perlu login.

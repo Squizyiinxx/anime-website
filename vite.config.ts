@@ -1,6 +1,7 @@
 ﻿import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import fs from 'node:fs';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { fetchYouTubePlaylistFeed, isValidYouTubeListId } from './shared/youtubeFeed.ts';
@@ -118,6 +119,30 @@ function localApiPlugin(): Plugin {
   };
 }
 
+function seoSiteUrlPlugin(): Plugin {
+  const replaceOrigin = (raw: string, siteUrl: string) =>
+    raw.split('__SITE_URL__').join(siteUrl);
+
+  return {
+    name: 'animexx-seo-site-url',
+    transformIndexHtml(html) {
+      const siteUrl = (process.env.VITE_SITE_URL || '').trim().replace(/\/+$/, '');
+      return replaceOrigin(html, siteUrl);
+    },
+    closeBundle() {
+      const siteUrl = (process.env.VITE_SITE_URL || '').trim().replace(/\/+$/, '');
+      const distDir = path.resolve(import.meta.dirname, './dist');
+      for (const file of ['robots.txt', 'sitemap.xml', 'llms.txt']) {
+        const target = path.join(distDir, file);
+        if (fs.existsSync(target)) {
+          const content = fs.readFileSync(target, 'utf8');
+          fs.writeFileSync(target, replaceOrigin(content, siteUrl), 'utf8');
+        }
+      }
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   for (const [k, v] of Object.entries(env)) {
@@ -127,7 +152,7 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [react(), tailwindcss(), localApiPlugin()],
+    plugins: [react(), tailwindcss(), localApiPlugin(), seoSiteUrlPlugin()],
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, './src'),
