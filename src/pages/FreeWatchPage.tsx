@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useExploreMedia, useGenres } from '@/hooks/useAnimeQueries';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import { useDebounce } from '@/hooks/useDebounce';
 import { hasPlayableYouTubeLinks } from '@/lib/streaming';
 import { MediaCard } from '@/components/anime/MediaCard';
@@ -79,6 +80,13 @@ export default function FreeWatchPage() {
   const [genre, setGenre] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [page, setPage] = useState(1);
+
+  usePageSeo({
+    title: 'Nonton Anime Gratis & Resmi Sub Indo / Eng Sub | Animexx',
+    description:
+      'Kumpulan anime berlisensi gratis dan legal di YouTube Resmi (Muse Asia, Muse Indonesia, Ani-One), Bstation, dan iQIYI yang bisa langsung ditonton tanpa iklan berbahaya.',
+    path: '/free',
+  });
 
   const debouncedSearch = useDebounce(searchInput, 360);
   const { data: genres = [] } = useGenres();

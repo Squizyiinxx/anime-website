@@ -50,7 +50,9 @@ export function Footer() {
                 <li><Link to="/watchlist" className="transition hover:text-[#F5B731]">Watchlist Saya</Link></li>
                 <li><Link to="/explore?genre=Action" className="transition hover:text-[#F5B731]">Genre Action</Link></li>
                 <li><Link to="/explore?genre=Romance" className="transition hover:text-[#F5B731]">Genre Romance</Link></li>
-                <li><Link to="/about" className="transition hover:text-[#F5B731]">Tentang Proyek</Link></li>
+                <li><Link to="/about" className="transition hover:text-[#F5B731]">Tentang Animexx</Link></li>
+                <li><Link to="/contact" className="transition hover:text-[#F5B731]">Kontak &amp; Bantuan</Link></li>
+                <li><Link to="/privacy" className="transition hover:text-[#F5B731]">Kebijakan Privasi</Link></li>
               </ul>
             </div>
 

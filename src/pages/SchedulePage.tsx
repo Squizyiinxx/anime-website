@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarDays, Clock, Play, Star } from 'lucide-react';
 import { useDaySchedule } from '@/hooks/useAnimeQueries';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import {
   formatCountdown,
   formatLocalClock,
@@ -43,6 +44,13 @@ export default function SchedulePage() {
   const tabs = useMemo(() => buildWeekTabs(), []);
   const [selectedOffset, setSelectedOffset] = useState(0);
   const currentTab = tabs[selectedOffset] ?? tabs[0];
+
+  usePageSeo({
+    title: 'Jadwal Tayang Anime Mingguan & Simulcast Terbaru | Animexx',
+    description:
+      'Cek jadwal rilis episode anime terbaru hari ini dan sepanjang minggu secara otomatis sesuai zona waktu perangkat kamu.',
+    path: '/schedule',
+  });
 
   const { data: entries = [], isLoading, isError, refetch } = useDaySchedule(
     currentTab.startUnix,

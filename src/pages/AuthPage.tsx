@@ -11,6 +11,7 @@ import {
   User,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 
 export default function AuthPage() {
@@ -23,6 +24,13 @@ export default function AuthPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  usePageSeo({
+    title: 'Masuk atau Daftar Akun | Animexx',
+    description: 'Masuk ke akun Animexx untuk menyimpan Watchlist dan riwayat tontonan pribadi.',
+    path: '/auth',
+    noIndex: true,
+  });
 
   if (!isLoading && user) {
     return <Navigate to="/watchlist" replace />;

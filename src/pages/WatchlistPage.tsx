@@ -16,6 +16,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import { useWatchlist } from '@/hooks/useWatchlist';
 import { confirmDialog } from '@/lib/alerts';
 import { formatFormat, formatScore } from '@/lib/format';
@@ -43,6 +44,12 @@ function formatUpdatedAt(ms: number): string {
 }
 
 export default function WatchlistPage() {
+  usePageSeo({
+    title: 'Watchlist & Riwayat Saya | Animexx',
+    description: 'Kelola daftar anime dan manga pribadi kamu di Animexx.',
+    path: '/watchlist',
+    noIndex: true,
+  });
   const { user, isLoading: authLoading, capabilities } = useAuth();
   const { items, isSyncing, realtimeStatus, updateStatus, removeFromWatchlist, clearWatchlist } =
     useWatchlist();

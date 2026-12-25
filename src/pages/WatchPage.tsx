@@ -23,6 +23,7 @@ import {
   useYouTubeSourcesMeta,
 } from '@/hooks/useAnimeQueries';
 import { useAuth } from '@/hooks/useAuth';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import { useWatchlist } from '@/hooks/useWatchlist';
 import { showToast } from '@/lib/alerts';
 import { YouTubePlaylistPlayer } from '@/components/anime/YouTubePlaylistPlayer';
@@ -150,6 +151,29 @@ export default function WatchPage() {
   );
 
   const currentSourceKey = `${numericId}-${activeSource?.id ?? 'none'}`;
+
+  const watchJsonLd = useMemo(() => {
+    if (!media || !title) return null;
+    return {
+      '@context': 'https://schema.org',
+      '@type': media.format === 'MOVIE' ? 'Movie' : 'TVSeries',
+      name: title,
+      image: media.bannerImage || media.coverImage.extraLarge,
+      genre: media.genres,
+      ...(media.episodes ? { numberOfEpisodes: media.episodes } : {}),
+    };
+  }, [media, title]);
+
+  usePageSeo({
+    title: title ? `Nonton ${title} Resmi & Gratis | Animexx` : 'Ruang Nonton Anime Resmi | Animexx',
+    description: title
+      ? `Tonton ${title} secara legal melalui YouTube resmi atau platform streaming berlisensi lengkap dengan daftar episode dan catatan progres di Animexx.`
+      : 'Ruang nonton anime resmi dan legal di Animexx.',
+    path: `/watch/${numericId}`,
+    image: media?.bannerImage || media?.coverImage.extraLarge || null,
+    type: media?.format === 'MOVIE' ? 'video.movie' : 'video.tv_show',
+    jsonLd: watchJsonLd,
+  });
   const activePlaylistIdx =
     playlistState.key === currentSourceKey ? playlistState.activeIdx : initialEpParam;
   const playlistPage =

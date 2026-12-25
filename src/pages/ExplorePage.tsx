@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import { useExploreMedia, useGenres } from '@/hooks/useAnimeQueries';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import { useDebounce } from '@/hooks/useDebounce';
 import { MediaCard } from '@/components/anime/MediaCard';
 import { CardGridSkeleton } from '@/components/ui/Skeletons';
@@ -101,6 +102,17 @@ export default function ExplorePage() {
   });
 
   const hasActiveFilters = Boolean(searchInput.trim() || genre || format || status || platform || sort !== 'POPULARITY_DESC');
+
+  usePageSeo({
+    title: genre
+      ? `Anime Genre ${genre} Terbaik & Terbaru | Animexx`
+      : platform
+      ? `Anime Resmi di ${platform === 'Bilibili TV' ? 'Bstation' : platform} | Animexx`
+      : 'Jelajah Katalog Anime Lengkap & Resmi | Animexx',
+    description:
+      'Cari dan filter ribuan katalog anime berdasarkan genre, status tayang, format TV/Movie/OVA, rating komunitas, dan platform streaming resmi.',
+    path: '/explore',
+  });
 
   const resetFilters = () => {
     setSearchInput('');

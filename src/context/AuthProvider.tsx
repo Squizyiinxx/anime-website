@@ -20,14 +20,19 @@ interface LocalUserRecord {
   passwordHash: string;
 }
 
+const RAW_AUTH_URL = (import.meta.env.VITE_NEON_AUTH_URL ?? '').trim();
+const RAW_REALTIME_URL = (import.meta.env.VITE_NEON_REALTIME_URL ?? '').trim();
+const VALID_AUTH_URL = /^https?:\/\//.test(RAW_AUTH_URL) ? RAW_AUTH_URL : null;
+const VALID_REALTIME_URL = /^wss?:\/\//.test(RAW_REALTIME_URL) ? RAW_REALTIME_URL : null;
+
 const DEFAULT_CAPABILITIES: AuthCapabilities = {
-  mode: import.meta.env.VITE_NEON_AUTH_URL ? 'neon-auth' : 'local',
-  authUrl: import.meta.env.VITE_NEON_AUTH_URL ?? null,
-  realtimeUrl: import.meta.env.VITE_NEON_REALTIME_URL ?? null,
+  mode: VALID_AUTH_URL ? 'neon-auth' : 'local',
+  authUrl: VALID_AUTH_URL,
+  realtimeUrl: VALID_REALTIME_URL,
   functionUrls: { userhub: null },
   storageEnabled: false,
   providers: {
-    google: Boolean(import.meta.env.VITE_NEON_AUTH_URL),
+    google: Boolean(VALID_AUTH_URL),
     github: false,
   },
 };

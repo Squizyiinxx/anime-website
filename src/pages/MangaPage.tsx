@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { BookOpen, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { useMangaCatalog } from '@/hooks/useAnimeQueries';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import { useDebounce } from '@/hooks/useDebounce';
 import { MediaCard } from '@/components/anime/MediaCard';
 import { CardGridSkeleton } from '@/components/ui/Skeletons';
@@ -43,6 +44,13 @@ export default function MangaPage() {
     if (key !== 'page') next.delete('page');
     setSearchParams(next, { replace: true });
   };
+
+  usePageSeo({
+    title: 'Katalog Manga & Light Novel Populer Resmi | Animexx',
+    description:
+      'Jelajahi manga dan light novel terbaik lengkap dengan rating, jumlah chapter, dan tautan baca resmi seperti MANGA Plus.',
+    path: '/manga',
+  });
 
   const { data, isLoading, isFetching, isError, refetch } = useMangaCatalog(
     sort,

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Clapperboard, Play, Star } from 'lucide-react';
 import { useMoviesCatalog } from '@/hooks/useAnimeQueries';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import { MediaCard } from '@/components/anime/MediaCard';
 import { CardGridSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -18,6 +19,13 @@ const MOVIE_TABS: { sort: MediaSort; label: string }[] = [
 export default function MoviePage() {
   const [sort, setSort] = useState<MediaSort>('POPULARITY_DESC');
   const [page, setPage] = useState(1);
+
+  usePageSeo({
+    title: 'Rekomendasi Anime Movie Terbaik & Terbaru | Animexx',
+    description:
+      'Daftar film layar lebar anime rating tertinggi, terpopuler, dan rilis terbaru lengkap dengan sinopsis serta link nonton resmi.',
+    path: '/movie',
+  });
 
   const { data, isLoading, isFetching, isError, refetch } = useMoviesCatalog(sort, page);
   const featured = page === 1 ? data?.media.find((m) => m.bannerImage) ?? data?.media[0] : undefined;
