@@ -18,12 +18,14 @@
       content="nonton anime resmi, nonton anime gratis legal, katalog anime sub indo, jadwal anime terbaru, muse indonesia, muse asia, bstation, iqiyi, manga resmi, animexx"
     />
     <meta name="author" content="Animexx / Squizyiinxx" />
-    <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt" />
+    <link rel="canonical" href="__SITE_URL__/" />
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href="__SITE_URL__/llms.txt" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:site_name" content="Animexx" />
+    <meta property="og:url" content="__SITE_URL__/" />
     <meta property="og:title" content="Animexx - Nonton &amp; Jelajah Anime Resmi" />
     <meta
       property="og:description"
@@ -50,11 +52,39 @@
     />
     <title>Animexx - Nonton &amp; Jelajah Anime Resmi</title>
 
-    <!-- Structured Data for Google & AI Search (ChatGPT, Claude, Perplexity, Gemini) -->
+    <!-- Structured Data for Google & AI Search -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@graph": [
+          {
+            "@type": "Organization",
+            "name": "Animexx",
+            "url": "__SITE_URL__/",
+            "logo": "__SITE_URL__/favicon.svg",
+            "email": "wowmr51@gmail.com",
+            "description": "Portal eksplorasi anime, jadwal tayang simulcast mingguan, film anime, katalog manga, dan panduan tempat nonton anime resmi serta gratis di Indonesia.",
+            "sameAs": [
+              "https://github.com/Squizyiinxx/anime-website"
+            ],
+            "knowsAbout": [
+              "nonton anime resmi",
+              "streaming anime gratis legal",
+              "jadwal tayang anime",
+              "katalog manga resmi"
+            ],
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "contactType": "customer support",
+              "email": "wowmr51@gmail.com",
+              "availableLanguage": ["Indonesian", "English"]
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Indonesia",
+              "addressCountry": "ID"
+            }
+          },
           {
             "@type": "WebSite",
             "name": "Animexx",
@@ -62,6 +92,7 @@
             "inLanguage": "id-ID",
             "url": "__SITE_URL__/",
             "description": "Portal eksplorasi anime, jadwal tayang mingguan, anime movie, manga populer, dan panduan tempat nonton anime resmi serta gratis di Indonesia.",
+            "keywords": "nonton anime resmi, nonton anime gratis legal, katalog anime, jadwal anime mingguan, manga resmi",
             "potentialAction": {
               "@type": "SearchAction",
               "target": "__SITE_URL__/explore?q={search_term_string}",
@@ -110,28 +141,46 @@
     </script>
   </head>
   <body class="bg-[#07090F] text-[#F8FAFC] antialiased selection:bg-[#F5B731]/30 selection:text-[#FCD34D]">
-    <div id="root"></div>
-    <noscript>
-      <main style="max-width:760px;margin:48px auto;padding:24px;font-family:system-ui,sans-serif;color:#e2e8f0;line-height:1.6">
-        <h1>Animexx - Nonton &amp; Jelajah Anime Resmi</h1>
-        <p>
-          Portal eksplorasi anime terbaru, jadwal tayang simulcast mingguan, film anime, katalog
-          manga, serta panduan tempat nonton resmi dan gratis di Indonesia (YouTube Muse Asia, Muse
-          Indonesia, Ani-One, Bstation, iQIYI, Netflix, Crunchyroll, dan MANGA Plus).
+    <div id="root">
+      <main style="max-width:860px;margin:0 auto;padding:48px 20px;font-family:system-ui,-apple-system,sans-serif;color:#e2e8f0;line-height:1.65">
+        <h1 style="font-size:32px;font-weight:800;color:#ffffff;margin-bottom:14px">
+          Animexx - Nonton &amp; Jelajah Anime Resmi di Indonesia
+        </h1>
+        <p style="margin-bottom:16px;color:#cbd5e1">
+          Animexx adalah portal eksplorasi anime, jadwal tayang simulcast mingguan, film anime layar
+          lebar, katalog manga populer, dan tempat nonton anime resmi serta gratis tanpa iklan
+          pop-up berbahaya. Pengunjung dapat langsung memutar serial berlisensi gratis dari YouTube
+          resmi seperti Muse Asia, Muse Indonesia, Ani-One Asia, dan Ani-One Indonesia, atau
+          membuka tautan terverifikasi ke Bstation (Bilibili), iQIYI, Netflix, Crunchyroll, WeTV,
+          Disney+, Prime Video, dan MANGA Plus.
         </p>
+        <h2 style="font-size:20px;font-weight:700;color:#f5b731;margin:24px 0 10px">
+          Fitur Utama Animexx
+        </h2>
+        <ul style="padding-left:20px;margin-bottom:20px;color:#cbd5e1">
+          <li>Nonton anime gratis berlisensi resmi langsung dari halaman tontonan dengan daftar episode lengkap.</li>
+          <li>Jadwal rilis anime mingguan yang otomatis mengikuti zona waktu perangkat pengunjung.</li>
+          <li>Filter katalog lengkap berdasarkan genre, musim rilis, format TV/Movie/OVA, skor komunitas, dan platform resmi.</li>
+          <li>Watchlist pribadi dan catatan progres episode opsional dengan sinkronisasi lintas perangkat.</li>
+        </ul>
+        <h2 style="font-size:20px;font-weight:700;color:#f5b731;margin:24px 0 10px">
+          Jelajahi Halaman Animexx
+        </h2>
         <nav aria-label="Navigasi utama">
-          <ul>
-            <li><a href="/free" style="color:#f5b731">Nonton Anime Gratis &amp; Resmi</a></li>
-            <li><a href="/explore" style="color:#f5b731">Jelajah Katalog Anime</a></li>
-            <li><a href="/schedule" style="color:#f5b731">Jadwal Tayang Mingguan</a></li>
-            <li><a href="/movie" style="color:#f5b731">Anime Movie Pilihan</a></li>
-            <li><a href="/manga" style="color:#f5b731">Manga &amp; Light Novel Resmi</a></li>
+          <ul style="padding-left:20px;color:#f8fafc">
+            <li><a href="/free" style="color:#f5b731">Nonton Anime Gratis &amp; Resmi (YouTube Muse, Ani-One, Bstation, iQIYI)</a></li>
+            <li><a href="/explore" style="color:#f5b731">Jelajah Katalog Anime Berdasarkan Genre &amp; Platform</a></li>
+            <li><a href="/schedule" style="color:#f5b731">Jadwal Tayang Anime Mingguan (Simulcast)</a></li>
+            <li><a href="/movie" style="color:#f5b731">Katalog Anime Movie Terbaik &amp; Terbaru</a></li>
+            <li><a href="/manga" style="color:#f5b731">Katalog Manga &amp; Light Novel Resmi</a></li>
             <li><a href="/about" style="color:#f5b731">Tentang Animexx</a></li>
-            <li><a href="/llms.txt" style="color:#f5b731">Ringkasan untuk AI (llms.txt)</a></li>
+            <li><a href="/contact" style="color:#f5b731">Kontak &amp; Bantuan</a></li>
+            <li><a href="/privacy" style="color:#f5b731">Kebijakan Privasi</a></li>
+            <li><a href="/llms.txt" style="color:#f5b731">Panduan Ringkas untuk AI (llms.txt)</a></li>
           </ul>
         </nav>
       </main>
-    </noscript>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

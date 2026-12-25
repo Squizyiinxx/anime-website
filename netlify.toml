@@ -1,0 +1,77 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[edge_functions]]
+  path = "/*"
+  function = "agent-negotiate"
+
+# Backend API routes on Netlify Functions
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+# Valid dynamic SPA routes -> index.html (unknown URLs naturally return HTTP 404 with 404.html)
+[[redirects]]
+  from = "/details/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/anime/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/watch/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/manga/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/auth"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/profile"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/watchlist"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/searchByGenre"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/llms.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/robots.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/sitemap.xml"
+  [headers.values]
+    Content-Type = "application/xml; charset=utf-8"
+    Cache-Control = "public, max-age=3600"
