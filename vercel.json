@@ -42,7 +42,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|robots\\.txt|sitemap\\.xml|llms\\.txt|favicon\\.svg|og-cover\\.png|google[a-z0-9]+\\.html).*)",
+      "source": "/((?!api/|assets/|robots\\.txt|sitemap\\.xml|llms\\.txt|favicon\\.svg|og-cover\\.png|google[a-z0-9]+\\.html|manifest\\.webmanifest).*)",
       "destination": "/index.html"
     }
   ]

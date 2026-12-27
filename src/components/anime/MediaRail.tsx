@@ -78,7 +78,7 @@ export function MediaRail({
         ref={railRef}
         className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 pt-1"
       >
-        {items.map((media, index) => (
+        {items.slice(0, 10).map((media, index) => (
           <div
             key={media.id}
             className="w-[152px] shrink-0 snap-start sm:w-[178px] md:w-[192px] lg:w-[202px]"

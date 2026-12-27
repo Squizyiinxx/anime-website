@@ -1,24 +1,37 @@
-﻿import { createAuthClient, type ReactBetterAuthClient } from '@neon/auth';
-import { BetterAuthReactAdapter } from '@neon/auth/react/adapters';
+import type { ReactBetterAuthClient } from '@neon/auth';
 
 let cachedUrl = '';
 let cachedClient: ReactBetterAuthClient | null = null;
+let loadingPromise: Promise<ReactBetterAuthClient | null> | null = null;
 
-export function getNeonAuthClient(explicitUrl?: string | null): ReactBetterAuthClient | null {
+export async function getNeonAuthClient(
+  explicitUrl?: string | null
+): Promise<ReactBetterAuthClient | null> {
   const rawUrl = (explicitUrl || import.meta.env.VITE_NEON_AUTH_URL || '').trim();
-  if (!rawUrl) return null;
+  if (!rawUrl || !/^https?:\/\//.test(rawUrl)) return null;
 
-  if (!cachedClient || cachedUrl !== rawUrl) {
+  if (cachedClient && cachedUrl === rawUrl) {
+    return cachedClient;
+  }
+
+  if (!loadingPromise || cachedUrl !== rawUrl) {
     cachedUrl = rawUrl;
-    cachedClient = createAuthClient(rawUrl, {
-      adapter: BetterAuthReactAdapter(),
+    loadingPromise = Promise.all([
+      import('@neon/auth'),
+      import('@neon/auth/react/adapters'),
+    ]).then(([authMod, adapterMod]) => {
+      cachedClient = authMod.createAuthClient(rawUrl, {
+        adapter: adapterMod.BetterAuthReactAdapter(),
+      });
+      return cachedClient;
     });
   }
-  return cachedClient;
+
+  return loadingPromise;
 }
 
 export async function getNeonAuthJwt(explicitUrl?: string | null): Promise<string | null> {
-  const client = getNeonAuthClient(explicitUrl);
+  const client = await getNeonAuthClient(explicitUrl);
   if (!client) return null;
 
   try {

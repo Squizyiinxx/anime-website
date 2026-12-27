@@ -1,0 +1,18 @@
+{
+  "name": "Animexx - Nonton & Jelajah Anime Resmi",
+  "short_name": "Animexx",
+  "description": "Portal eksplorasi anime, jadwal tayang mingguan, film anime, manga populer, dan tontonan resmi gratis di Indonesia.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07090F",
+  "theme_color": "#07090F",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

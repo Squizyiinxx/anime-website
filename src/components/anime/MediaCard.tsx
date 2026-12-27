@@ -10,6 +10,7 @@ import {
 } from '@/lib/format';
 import { hasPlayableYouTubeLinks } from '@/lib/streaming';
 import { useWatchlist } from '@/hooks/useWatchlist';
+import { optimizeImageUrl } from '@/lib/imageUrl';
 
 interface MediaCardProps {
   media: MediaCardItem;
@@ -44,11 +45,13 @@ export const MediaCard = memo(function MediaCard({
 
   return (
     <article className="card-grid-item group relative flex flex-col">
-      <div className="relative aspect-[2/3] w-full overflow-hidden rounded-2xl border border-white/8 bg-[#0E121C] shadow-lg shadow-black/40 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:border-[#F5B731]/45 group-hover:shadow-2xl group-hover:shadow-[#F5B731]/10">
+      <div className="relative aspect-[2/3] w-full overflow-hidden rounded-2xl border border-white/8 bg-[#0E121C] shadow-lg shadow-black/40 transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:border-[#F5B731]/45 group-hover:shadow-2xl group-hover:shadow-[#F5B731]/10">
         <Link to={detailPath} onMouseEnter={handlePrefetch} onFocus={handlePrefetch} className="block h-full w-full" aria-label={title}>
           <img
-            src={media.coverImage.extraLarge || media.coverImage.large}
+            src={optimizeImageUrl(media.coverImage.extraLarge || media.coverImage.large, 300, 72)}
             alt={title}
+            width={220}
+            height={330}
             loading="lazy"
             decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -91,7 +94,7 @@ export const MediaCard = memo(function MediaCard({
           {canWatchInApp ? (
             <span className="inline-flex items-center gap-1 rounded-md bg-emerald-400 px-2 py-0.5 text-[10px] font-extrabold text-[#07090F] shadow-md">
               <Play className="h-2.5 w-2.5 fill-current" />
-              YT Gratis
+              Gratis
             </span>
           ) : (
             <span className="rounded-md bg-white/12 px-2 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase backdrop-blur-md">

@@ -19,6 +19,7 @@ import {
   stripHtml,
 } from '@/lib/format';
 import { useWatchlist } from '@/hooks/useWatchlist';
+import { optimizeImageUrl } from '@/lib/imageUrl';
 
 interface HeroCarouselProps {
   items: MediaCardItem[];
@@ -63,9 +64,15 @@ export function HeroCarousel({ items, onPlayTrailer }: HeroCarouselProps) {
       <div className="absolute inset-0">
         <img
           key={active.id}
-          src={active.bannerImage || active.coverImage.extraLarge}
+          src={optimizeImageUrl(active.bannerImage || active.coverImage.extraLarge, 960, 72)}
+          srcSet={`${optimizeImageUrl(active.bannerImage || active.coverImage.extraLarge, 640, 70)} 640w, ${optimizeImageUrl(active.bannerImage || active.coverImage.extraLarge, 1200, 74)} 1200w`}
+          sizes="100vw"
           alt={title}
-          className="h-full w-full object-cover object-center transition-opacity duration-700"
+          width={1280}
+          height={720}
+          fetchPriority="high"
+          decoding="async"
+          className="h-full w-full object-cover object-center transition-opacity duration-500"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#07090F] via-[#07090F]/80 to-[#07090F]/20" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#07090F] via-[#07090F]/35 to-[#07090F]/60" />
@@ -138,7 +145,8 @@ export function HeroCarousel({ items, onPlayTrailer }: HeroCarouselProps) {
               <button
                 type="button"
                 onClick={() => toggleWatchlist(active)}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-2xl border px-4 py-3.5 text-sm font-bold backdrop-blur-md transition ${
+                aria-label={saved ? `Hapus ${title} dari Watchlist` : `Simpan ${title} ke Watchlist`}
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-2xl border px-4 py-3.5 text-sm font-bold backdrop-blur-md transition-colors ${
                   saved
                     ? 'border-[#F5B731]/60 bg-[#F5B731]/20 text-[#FCD34D]'
                     : 'border-white/15 bg-black/40 text-slate-200 hover:border-white/30 hover:bg-white/10'
@@ -156,8 +164,11 @@ export function HeroCarousel({ items, onPlayTrailer }: HeroCarouselProps) {
               className="group relative w-44 overflow-hidden rounded-2xl border border-white/15 bg-[#0E121C] shadow-2xl shadow-black/70 transition-transform duration-300 hover:-translate-y-1"
             >
               <img
-                src={active.coverImage.extraLarge || active.coverImage.large}
+                src={optimizeImageUrl(active.coverImage.extraLarge || active.coverImage.large, 320, 75)}
                 alt={title}
+                width={176}
+                height={264}
+                decoding="async"
                 className="aspect-[2/3] w-full object-cover"
               />
             </Link>

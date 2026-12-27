@@ -1,4 +1,6 @@
 ﻿import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -8,32 +10,18 @@
 } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { SealedLiveQuery } from '@neon/realtime/client';
-import { RealtimeProvider, useLiveQuery } from '@neon/realtime-react';
-import type { MediaCardItem, MediaFormat, WatchlistEntry, WatchlistStatus } from '@/types/anilist';
+import type { MediaCardItem, WatchlistEntry, WatchlistStatus } from '@/types/anilist';
 import { getPreferredTitle } from '@/lib/format';
 import { useAuth } from '@/hooks/useAuth';
-import { getNeonRealtimeClient } from '@/lib/realtimeClient';
 import { promptAuthRequired, showToast } from '@/lib/alerts';
+import type { WatchlistLiveRow } from './WatchlistRealtimeBridge';
+
+const WatchlistRealtimeBridge = lazy(() => import('./WatchlistRealtimeBridge'));
 import {
   WatchlistContext,
   type WatchlistContextValue,
   type WatchlistRealtimeState,
 } from './watchlistContext';
-
-interface WatchlistLiveRow {
-  media_id: string | number;
-  media_type: string;
-  title: string;
-  cover_image: string;
-  score: number | null;
-  format: string | null;
-  episodes: number | null;
-  chapters: number | null;
-  status: string;
-  watched_episodes: number[] | null;
-  last_watched_episode: number | null;
-  updated_at: Date | string;
-}
 
 interface SealedWatchlistState {
   sealedQuery: SealedLiveQuery<WatchlistLiveRow>;
@@ -87,75 +75,6 @@ function toLiveRow(entry: WatchlistEntry): WatchlistLiveRow {
   };
 }
 
-function mapLiveRow(row: WatchlistLiveRow): WatchlistEntry {
-  const updatedMs =
-    row.updated_at instanceof Date
-      ? row.updated_at.getTime()
-      : new Date(row.updated_at).getTime();
-
-  return {
-    id: Number(row.media_id),
-    type: row.media_type === 'MANGA' ? 'MANGA' : 'ANIME',
-    title: row.title,
-    coverImage: row.cover_image,
-    score: row.score,
-    format: row.format as MediaFormat | null,
-    episodes: row.episodes,
-    chapters: row.chapters,
-    status:
-      row.status === 'watching' || row.status === 'completed'
-        ? row.status
-        : 'plan',
-    watchedEpisodes: Array.isArray(row.watched_episodes) ? row.watched_episodes : [],
-    lastWatchedEpisode: row.last_watched_episode,
-    updatedAt: Number.isFinite(updatedMs) ? updatedMs : Date.now(),
-  };
-}
-
-function WatchlistLiveSubscriber({
-  sealedQuery,
-  initialRows,
-  refreshQuery,
-  onLiveRows,
-  onStatusChange,
-  awaitTxIdRef,
-}: {
-  sealedQuery: SealedLiveQuery<WatchlistLiveRow>;
-  initialRows: WatchlistLiveRow[];
-  refreshQuery: () => Promise<SealedLiveQuery<WatchlistLiveRow>>;
-  onLiveRows: (entries: WatchlistEntry[]) => void;
-  onStatusChange: (status: WatchlistRealtimeState) => void;
-  awaitTxIdRef: { current: ((txid: string, timeoutMs?: number) => Promise<void>) | null };
-}) {
-  const { data, status, utils } = useLiveQuery(sealedQuery, {
-    refreshQuery,
-    initialData: initialRows,
-  });
-
-  useEffect(() => {
-    awaitTxIdRef.current = (txid: string, timeoutMs = 10_000) =>
-      utils.awaitTxId(txid, timeoutMs);
-    return () => {
-      awaitTxIdRef.current = null;
-    };
-  }, [utils, awaitTxIdRef]);
-
-  useEffect(() => {
-    onStatusChange(status);
-    return () => {
-      onStatusChange('off');
-    };
-  }, [status, onStatusChange]);
-
-  useEffect(() => {
-    if (data !== undefined && status === 'live') {
-      onLiveRows(data.map(mapLiveRow));
-    }
-  }, [data, status, onLiveRows]);
-
-  return null;
-}
-
 export function WatchlistProvider({ children }: { children: ReactNode }) {
   const { user, capabilities, getAccessToken } = useAuth();
   const navigate = useNavigate();
@@ -165,14 +84,6 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
   const [sealedState, setSealedState] = useState<SealedWatchlistState | null>(null);
   const [realtimeStatus, setRealtimeStatus] = useState<WatchlistRealtimeState>('off');
   const awaitTxIdRef = useRef<((txid: string, timeoutMs?: number) => Promise<void>) | null>(null);
-
-  const realtimeClient = useMemo(
-    () =>
-      capabilities.mode === 'neon-auth' && capabilities.realtimeUrl
-        ? getNeonRealtimeClient(capabilities.realtimeUrl)
-        : null,
-    [capabilities.mode, capabilities.realtimeUrl]
-  );
 
   const fetchSealedWatchlistQuery = useCallback(async (): Promise<
     SealedLiveQuery<WatchlistLiveRow>
@@ -563,29 +474,27 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
     ]
   );
 
-  const liveSubscriber =
-    realtimeClient && user && capabilities.mode === 'neon-auth' && sealedState ? (
-      <WatchlistLiveSubscriber
-        sealedQuery={sealedState.sealedQuery}
-        initialRows={sealedState.initialRows}
-        refreshQuery={fetchSealedWatchlistQuery}
-        onLiveRows={setItems}
-        onStatusChange={setRealtimeStatus}
-        awaitTxIdRef={awaitTxIdRef}
-      />
-    ) : null;
-
-  const content = (
-    <WatchlistContext.Provider value={value}>
-      {liveSubscriber}
-      {children}
-    </WatchlistContext.Provider>
+  const shouldMountRealtime = Boolean(
+    user && capabilities.mode === 'neon-auth' && capabilities.realtimeUrl && sealedState
   );
 
-  return realtimeClient ? (
-    <RealtimeProvider client={realtimeClient}>{content}</RealtimeProvider>
-  ) : (
-    content
+  return (
+    <WatchlistContext.Provider value={value}>
+      {shouldMountRealtime && capabilities.realtimeUrl && sealedState ? (
+        <Suspense fallback={null}>
+          <WatchlistRealtimeBridge
+            realtimeUrl={capabilities.realtimeUrl}
+            sealedQuery={sealedState.sealedQuery}
+            initialRows={sealedState.initialRows}
+            refreshQuery={fetchSealedWatchlistQuery}
+            onLiveRows={setItems}
+            onStatusChange={setRealtimeStatus}
+            awaitTxIdRef={awaitTxIdRef}
+          />
+        </Suspense>
+      ) : null}
+      {children}
+    </WatchlistContext.Provider>
   );
 }
 

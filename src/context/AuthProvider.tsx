@@ -2,9 +2,11 @@
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
+import { useLocation } from 'react-router-dom';
 import { getNeonAuthClient, getNeonAuthJwt } from '@/lib/authClient';
 import { showAlertModal, showToast } from '@/lib/alerts';
 import { AuthContext, type AuthContextValue } from './authContext';
@@ -12,6 +14,42 @@ import type { AuthCapabilities, AuthUser } from '@/types/auth';
 
 const LOCAL_USERS_KEY = 'animexx_local_users_v1';
 const LOCAL_SESSION_KEY = 'animexx_local_session_v1';
+const NEON_SESSION_HINT_KEY = 'animexx_neon_session_hint_v1';
+
+function isNetlifyDeployPreviewHost(): boolean {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname.toLowerCase();
+  return host.endsWith('.netlify.app') && host.includes('--');
+}
+
+function hasNeonSessionHint(): boolean {
+  try {
+    return window.localStorage.getItem(NEON_SESSION_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function setNeonSessionHint(active: boolean): void {
+  try {
+    if (active) {
+      window.localStorage.setItem(NEON_SESSION_HINT_KEY, '1');
+    } else {
+      window.localStorage.removeItem(NEON_SESSION_HINT_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function isAccountPath(pathname: string): boolean {
+  return pathname === '/auth' || pathname === '/profile' || pathname === '/watchlist';
+}
+
+function hasOAuthReturnParams(search: string): boolean {
+  if (!search) return false;
+  return /(?:^|[?&])(code|state|neon_auth_session_verifier|error)=/i.test(search);
+}
 
 interface LocalUserRecord {
   id: string;
@@ -107,8 +145,17 @@ function saveLocalSession(user: AuthUser | null): void {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const location = useLocation();
+  const hydratedAuthRef = useRef(false);
+  const [user, setUser] = useState<AuthUser | null>(() =>
+    hasNeonSessionHint() ? null : loadLocalSession()
+  );
+  const [isLoading, setIsLoading] = useState(
+    () =>
+      hasNeonSessionHint() ||
+      isAccountPath(window.location.pathname) ||
+      hasOAuthReturnParams(window.location.search)
+  );
   const [capabilities, setCapabilities] = useState<AuthCapabilities>(DEFAULT_CAPABILITIES);
   const [profileAvatarUrl, setProfileAvatarUrl] = useState<string | null>(null);
   const [profileBio, setProfileBio] = useState('');
@@ -146,25 +193,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
+    const shouldHydrateNow =
+      hasNeonSessionHint() ||
+      isAccountPath(location.pathname) ||
+      hasOAuthReturnParams(location.search);
+
+    if (hydratedAuthRef.current) {
+      return;
+    }
+
+    if (!shouldHydrateNow) {
+      return;
+    }
+
+    hydratedAuthRef.current = true;
     let active = true;
 
     async function bootstrap() {
       try {
         const capRes = await fetch('/api/auth/capabilities');
-        const capJson: AuthCapabilities = capRes.ok
+        const rawCap: AuthCapabilities = capRes.ok
           ? ((await capRes.json()) as AuthCapabilities)
           : DEFAULT_CAPABILITIES;
+
+        // Avoid Neon Auth CORS rejections on ephemeral Netlify deploy preview subdomains
+        const capJson: AuthCapabilities = isNetlifyDeployPreviewHost()
+          ? { ...rawCap, mode: 'local', providers: { google: false, github: false } }
+          : rawCap;
 
         if (!active) return;
         setCapabilities(capJson);
 
         if (capJson.mode === 'neon-auth') {
-          const client = getNeonAuthClient(capJson.authUrl);
+          const client = await getNeonAuthClient(capJson.authUrl);
           if (client) {
             const sessionRes = await client.getSession();
             if (!active) return;
             const sessionUser = sessionRes.data?.user;
             if (sessionUser) {
+              setNeonSessionHint(true);
               setUser({
                 id: sessionUser.id,
                 name: sessionUser.name,
@@ -174,6 +241,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               });
               await loadExtendedProfile(capJson.mode, capJson.authUrl);
             } else {
+              setNeonSessionHint(false);
               setUser(null);
             }
           }
@@ -195,7 +263,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [loadExtendedProfile]);
+  }, [location.pathname, location.search, loadExtendedProfile]);
 
   const refreshProfile = useCallback(async () => {
     if (!user) return;
@@ -293,7 +361,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (capabilities.mode === 'neon-auth') {
-        const client = getNeonAuthClient(capabilities.authUrl);
+        const client = await getNeonAuthClient(capabilities.authUrl);
         if (!client) {
           return { error: 'Layanan masuk sedang tidak tersedia. Coba sebentar lagi.' };
         }
@@ -317,6 +385,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             });
             await loadExtendedProfile(capabilities.mode, capabilities.authUrl);
           }
+          setNeonSessionHint(true);
           showToast('Selamat datang kembali!', 'success');
           return {};
         } catch (err) {
@@ -353,7 +422,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (capabilities.mode === 'neon-auth') {
-        const client = getNeonAuthClient(capabilities.authUrl);
+        const client = await getNeonAuthClient(capabilities.authUrl);
         if (!client) {
           return { error: 'Layanan masuk sedang tidak tersedia. Coba sebentar lagi.' };
         }
@@ -378,6 +447,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             });
             await loadExtendedProfile(capabilities.mode, capabilities.authUrl);
           }
+          setNeonSessionHint(true);
           showToast('Akun berhasil dibuat!', 'success');
           return {};
         } catch (err) {
@@ -433,9 +503,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      const client = getNeonAuthClient(capabilities.authUrl);
+      const client = await getNeonAuthClient(capabilities.authUrl);
       if (!client) return;
 
+      setNeonSessionHint(true);
       await client.signIn.social({
         provider,
         callbackURL: `${window.location.origin}/watchlist`,
@@ -446,11 +517,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     if (capabilities.mode === 'neon-auth') {
-      const client = getNeonAuthClient(capabilities.authUrl);
+      const client = await getNeonAuthClient(capabilities.authUrl);
       if (client) {
         await client.signOut().catch(() => {});
       }
     }
+    setNeonSessionHint(false);
     saveLocalSession(null);
     setUser(null);
     setProfileAvatarUrl(null);
